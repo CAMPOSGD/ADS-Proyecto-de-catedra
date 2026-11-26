@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Comercial Las Palmas{% endblock %} · Sistema de Inventario y Ventas</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+{% if usuario %}
+<header class="header">
+  <a class="brand" href="/panel"><span class="brand-icon">LP</span><span>COMERCIAL <strong>LAS PALMAS</strong><small>Inventario y ventas</small></span></a>
+  <div class="account"><span><b>{{ usuario['nombre'] }}</b><small>{{ usuario['rol'] }}</small></span>
+   <form method="post" action="/salir"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link-button">Cerrar sesión</button></form>
+  </div>
+</header>
+<div class="layout">
+<aside class="sidebar"><p class="sidebar-title">OPERACIONES</p>
+  <a class="{% if request.url.path == '/panel' %}active{% endif %}" href="/panel">Panel principal</a>
+  <a class="{% if request.url.path.startswith('/productos') %}active{% endif %}" href="/productos">Productos</a>
+  <a class="{% if request.url.path.startswith('/inventario') %}active{% endif %}" href="/inventario">Existencias</a>
+  <a class="{% if request.url.path.startswith('/catalogos') %}active{% endif %}" href="/catalogos">Categorías y marcas</a>
+  <a class="{% if request.url.path.startswith('/proveedores') %}active{% endif %}" href="/proveedores">Proveedores</a>
+  <a class="{% if request.url.path.startswith('/compras') %}active{% endif %}" href="/compras">Compras y recepciones</a>
+  <a class="{% if request.url.path.startswith('/clientes') %}active{% endif %}" href="/clientes">Clientes</a>
+  <a class="{% if request.url.path.startswith('/ventas') %}active{% endif %}" href="/ventas">Ventas y comprobantes</a>
+</aside><main class="content">
+{% else %}
+<main class="login-wrap">
+{% endif %}
+{% block content %}{% endblock %}
+</main>
+{% if usuario %}</div>{% endif %}
+</body></html>

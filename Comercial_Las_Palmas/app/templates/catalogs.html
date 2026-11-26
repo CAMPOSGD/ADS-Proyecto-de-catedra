@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Categorías y marcas{% endblock %}
+{% block content %}
+<div class="section-head"><div><p class="eyebrow">CATÁLOGOS</p><h1>Categorías y marcas</h1><p class="muted">Organización comercial de los electrodomésticos.</p></div></div>
+{% if request.query_params.get('error') %}<p class="notice error">{{ request.query_params.get('error') }}</p>{% endif %}
+<div class="two-columns">
+{% for tipo,lista,titulo in [('categoria',categorias,'Categorías'),('marca',marcas,'Marcas')] %}
+<div class="panel"><h2>{{ titulo }}</h2>{% if usuario['id_rol']==1 %}<form method="post" class="inline-form"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="tipo" value="{{ tipo }}"><input name="nombre" maxlength="80" placeholder="Nombre de {{ tipo }}" required><button class="primary">Agregar</button></form>{% endif %}<ul class="item-list">{% for item in lista %}<li>{{ item['nombre'] }}</li>{% else %}<li class="muted">No hay registros todavía.</li>{% endfor %}</ul></div>
+{% endfor %}</div>
+{% endblock %}

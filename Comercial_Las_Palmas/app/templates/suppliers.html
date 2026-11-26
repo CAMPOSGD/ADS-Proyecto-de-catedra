@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Proveedores{% endblock %}
+{% block content %}
+<div class="section-head"><div><p class="eyebrow">COMPRAS</p><h1>Proveedores</h1><p class="muted">Directorio de proveedores de electrodomésticos.</p></div></div>
+{% if request.query_params.get('error') %}<p class="notice error" role="alert">{{ request.query_params.get('error') }}</p>{% endif %}
+{% if request.query_params.get('aviso') %}<p class="notice success">{{ request.query_params.get('aviso') }}</p>{% endif %}
+{% if usuario['id_rol'] in [1,2] %}
+<div class="panel form-panel" style="margin-bottom:22px"><h2>Nuevo proveedor</h2>
+<form method="post" action="/proveedores"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="form-grid"><div><label>Nombre *</label><input name="nombre" maxlength="120" required></div>
+<div><label>Teléfono</label><input name="telefono" maxlength="40"></div>
+<div><label>Correo electrónico</label><input type="email" name="correo" maxlength="160"></div></div>
+<div class="form-buttons"><button class="primary">Guardar proveedor</button></div></form></div>
+{% endif %}
+<div class="panel"><h2>Proveedores registrados</h2><div class="table-scroll"><table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo electrónico</th></tr></thead><tbody>
+{% for p in proveedores %}<tr><td>{{ p['nombre'] }}</td><td>{{ p['telefono'] or '—' }}</td><td>{{ p['correo'] or '—' }}</td></tr>
+{% else %}<tr><td colspan="3" class="empty">No se han registrado proveedores.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

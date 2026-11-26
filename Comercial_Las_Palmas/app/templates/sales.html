@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Ventas{% endblock %}
+{% block content %}
+<div class="section-head"><div><p class="eyebrow">OPERACIONES COMERCIALES</p><h1>Ventas</h1><p class="muted">Registro y consulta de ventas confirmadas.</p></div>
+{% if usuario['id_rol'] in [1,4] %}<a class="primary" href="/ventas/nueva">+ Nueva venta</a>{% endif %}</div>
+<div class="panel"><div class="table-scroll"><table><thead><tr><th>Número</th><th>Fecha</th><th>Cliente</th><th>Vendedor</th><th>Total</th><th>Detalle</th></tr></thead><tbody>
+{% for v in ventas %}<tr><td>#{{ v['id_venta'] }}</td><td>{{ v['fecha'] }}</td><td>{{ v['cliente'] or 'Consumidor final' }}</td><td>{{ v['vendedor'] }}</td><td>${{ '%.2f'|format(v['total']) }}</td><td><a href="/ventas/{{ v['id_venta'] }}">Ver venta</a></td></tr>
+{% else %}<tr><td colspan="6" class="empty">No se han registrado ventas.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

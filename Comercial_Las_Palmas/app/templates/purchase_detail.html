@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Compra {{ compra['id_compra'] }}{% endblock %}
+{% block content %}
+<div class="section-head"><div><p class="eyebrow">COMPRAS</p><h1>Compra #{{ compra['id_compra'] }}</h1><p class="muted">{{ compra['proveedor'] }} · {{ compra['fecha'] }}</p></div><a class="secondary" href="/compras">Volver a compras</a></div>
+{% if request.query_params.get('aviso') %}<p class="notice success">{{ request.query_params.get('aviso') }}</p>{% endif %}
+{% if request.query_params.get('error') %}<p class="notice error" role="alert">{{ request.query_params.get('error') }}</p>{% endif %}
+<div class="panel" style="margin-bottom:20px"><div class="section-head"><div><h2>Información de la compra</h2><p class="muted">Registrada por {{ compra['responsable'] }}</p></div><span class="tag {{ 'good' if compra['estado']=='RECIBIDA' else 'warn' }}">{{ 'Recibida' if compra['estado']=='RECIBIDA' else 'Pendiente de recepción' }}</span></div>
+<div class="table-scroll"><table><thead><tr><th>Código</th><th>Producto</th><th>Cantidad</th><th>Costo unitario</th><th>Importe</th></tr></thead><tbody>
+{% for d in lineas %}<tr><td>{{ d['codigo'] }}</td><td>{{ d['nombre'] }}</td><td>{{ d['cantidad'] }}</td><td>${{ '%.2f'|format(d['costo_unitario']) }}</td><td>${{ '%.2f'|format(d['cantidad']*d['costo_unitario']) }}</td></tr>{% endfor %}
+</tbody></table></div><h2 style="text-align:right;margin-top:18px">Total: ${{ '%.2f'|format(total) }}</h2></div>
+{% if recepcion %}<div class="notice success">Recepción #{{ recepcion['id_recepcion'] }} confirmada el {{ recepcion['fecha'] }} por {{ recepcion['responsable'] }}. Las existencias fueron actualizadas.</div>
+{% elif puede_recibir %}<div class="panel"><h2>Recepción de mercadería</h2><p class="muted">Confirmá únicamente cuando hayas recibido y verificado todos los productos de la compra. Esta operación agregará las cantidades al inventario y no podrá repetirse.</p>
+<form method="post" action="/compras/{{ compra['id_compra'] }}/recibir" onsubmit="return confirm('¿Confirmar la recepción completa de esta compra?');"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="primary">Confirmar recepción</button></form></div>
+{% else %}<p class="notice warn">Esta compra está pendiente de recepción por parte del encargado de bodega.</p>{% endif %}
+{% endblock %}

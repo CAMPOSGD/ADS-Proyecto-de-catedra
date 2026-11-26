@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Existencias{% endblock %}
+{% block content %}
+<div class="section-head"><div><p class="eyebrow">INVENTARIO</p><h1>Existencias</h1><p class="muted">Consulta en tiempo real de cantidades y niveles mínimos.</p></div></div>
+<div class="panel"><div class="table-scroll"><table><thead><tr><th>Código</th><th>Producto</th><th>Modelo</th><th>Disponible</th><th>Mínimo</th><th>Estado</th></tr></thead><tbody>
+{% for p in productos %}<tr><td><b>{{ p['codigo'] }}</b></td><td>{{ p['nombre'] }}</td><td>{{ p['modelo'] }}</td><td>{{ p['cantidad'] }}</td><td>{{ p['existencia_minima'] }}</td><td><span class="tag {{ 'warn' if p['cantidad'] <= p['existencia_minima'] else 'good' }}">{{ 'Stock bajo' if p['cantidad'] <= p['existencia_minima'] else 'Disponible' }}</span></td></tr>{% else %}<tr><td colspan="6" class="empty">No hay productos activos registrados.</td></tr>{% endfor %}
+</tbody></table></div></div><p class="hint">El registro de compras y ventas actualizará estas existencias en incrementos posteriores. No se permite modificar stock editando un producto.</p>
+{% endblock %}

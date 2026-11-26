@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Nueva venta{% endblock %}
+{% block content %}
+<div class="section-head"><div><p class="eyebrow">VENTAS</p><h1>Registrar venta</h1><p class="muted">La venta confirmada disminuye automáticamente las existencias.</p></div><a class="secondary" href="/ventas">Volver</a></div>
+{% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+{% if not productos %}<p class="notice warn">Necesitás al menos un producto activo para registrar una venta.</p>{% endif %}
+<form method="post" class="panel form-panel"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div style="max-width:560px"><label>Cliente</label><select name="cliente_id"><option value="">Consumidor final (sin cliente registrado)</option>{% for c in clientes %}<option value="{{ c['id_cliente'] }}" {% if values.get('cliente_id')|string == c['id_cliente']|string %}selected{% endif %}>{{ c['nombre'] }}</option>{% endfor %}</select><p class="muted" style="font-size:13px;margin-top:6px">Podés registrar un cliente desde el módulo Clientes.</p></div>
+<h2 style="margin-top:26px">Productos de la venta</h2>
+<div id="lineas">
+{% for line in lineas %}<div class="form-grid venta-linea" style="margin-bottom:15px;grid-template-columns:2fr 1fr auto;align-items:end">
+<div><label>Producto *</label><select name="producto_id" required><option value="">Seleccioná un producto</option>{% for p in productos %}<option value="{{ p['id_producto'] }}" {% if line['id_producto']|string == p['id_producto']|string %}selected{% endif %}>{{ p['codigo'] }} — {{ p['nombre'] }} | ${{ '%.2f'|format(p['precio_venta']) }} | Disponibles: {{ p['stock'] }}</option>{% endfor %}</select></div>
+<div><label>Cantidad *</label><input name="cantidad" type="number" min="1" max="1000000" step="1" value="{{ line['cantidad'] }}" required></div>
+<button type="button" class="secondary quitar-linea" aria-label="Quitar producto">Quitar</button>
+</div>{% endfor %}
+</div>
+<div class="actions"><button type="button" class="secondary" id="agregar-linea">+ Agregar producto</button><button class="primary" {% if not productos %}disabled{% endif %}>Confirmar venta</button></div>
+</form>
+<script>
+(function () {
+  const container = document.getElementById('lineas');
+  document.getElementById('agregar-linea').addEventListener('click', () => {
+    const first = container.querySelector('.venta-linea');
+    if (!first || container.children.length >= 40) return;
+    const row = first.cloneNode(true);
+    row.querySelector('select').value = '';
+    row.querySelector('input').value = '1';
+    container.appendChild(row);
+  });
+  container.addEventListener('click', event => {
+    if (!event.target.classList.contains('quitar-linea')) return;
+    if (container.querySelectorAll('.venta-linea').length > 1) event.target.closest('.venta-linea').remove();
+  });
+}());
+</script>
+{% endblock %}

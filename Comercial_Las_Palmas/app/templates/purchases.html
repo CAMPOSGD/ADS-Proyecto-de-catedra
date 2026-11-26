@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Compras y recepciones{% endblock %}
+{% block content %}
+<div class="section-head"><div><p class="eyebrow">OPERACIONES COMERCIALES</p><h1>Compras y recepciones</h1><p class="muted">Seguimiento de las adquisiciones y su ingreso al inventario.</p></div>
+{% if usuario['id_rol'] in [1,2] %}<a class="primary" href="/compras/nueva">+ Nueva compra</a>{% endif %}</div>
+<div class="panel"><div class="table-scroll"><table><thead><tr><th>Número</th><th>Fecha</th><th>Proveedor</th><th>Productos</th><th>Total</th><th>Estado</th><th>Detalle</th></tr></thead><tbody>
+{% for c in compras %}<tr><td>#{{ c['id_compra'] }}</td><td>{{ c['fecha'] }}</td><td>{{ c['proveedor'] }}</td><td>{{ c['lineas'] }}</td><td>${{ '%.2f'|format(c['total']) }}</td><td><span class="tag {{ 'good' if c['estado']=='RECIBIDA' else 'warn' }}">{{ 'Recibida' if c['estado']=='RECIBIDA' else 'Pendiente de recepción' }}</span></td><td><a href="/compras/{{ c['id_compra'] }}">Ver compra</a></td></tr>
+{% else %}<tr><td colspan="7" class="empty">No se han registrado compras.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

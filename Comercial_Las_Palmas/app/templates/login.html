@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block content %}
+<div class="login-card">
+ <div class="logo-large">LP</div>
+ <h1>Bienvenido</h1><p class="muted">Sistema de Inventario y Ventas de Comercial Las Palmas</p>
+ {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+ <form method="post" action="/ingresar">
+ <input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="usuario">Usuario</label><input id="usuario" name="usuario" type="text" required autocomplete="username"> <label for="clave">Contraseña</label><input id="clave" name="clave" type="password" placeholder="Contraseña" required autocomplete="current-password">
+ <button class="primary full">Ingresar al sistema</button>
+ </form><p class="login-note">Acceso exclusivo a usuarios autorizados.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Productos{% endblock %}
+{% block content %}
+<div class="section-head"><div><p class="eyebrow">CATÁLOGOS</p><h1>Productos</h1><p class="muted">Registro y mantenimiento del catálogo de electrodomésticos.</p></div>{% if usuario['id_rol']==1 %}<a class="btn primary" href="/productos/nuevo">+ Nuevo producto</a>{% endif %}</div>
+{% if request.query_params.get('aviso') %}<p class="notice success">{{ request.query_params.get('aviso') }}</p>{% endif %}
+<div class="panel"><form method="get" class="search"><input name="q" placeholder="Buscar por código, nombre o modelo" value="{{ q }}"><button class="secondary">Buscar</button></form>
+<div class="table-scroll"><table><thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Marca</th><th>Precio</th><th>Existencia</th><th>Estado</th>{% if usuario['id_rol']==1 %}<th>Acciones</th>{% endif %}</tr></thead><tbody>
+{% for p in productos %}<tr><td><b>{{ p['codigo'] }}</b></td><td>{{ p['nombre'] }}<small class="sub">{{ p['modelo'] }}</small></td><td>{{ p['categoria'] }}</td><td>{{ p['marca'] }}</td><td>${{ '%.2f'|format(p['precio_venta']) }}</td><td>{{ p['stock'] }}</td><td><span class="tag {{ 'good' if p['activo'] else 'off' }}">{{ 'Activo' if p['activo'] else 'Inactivo' }}</span></td>{% if usuario['id_rol']==1 %}<td><div class="row-actions"><a href="/productos/{{ p['id_producto'] }}/editar">Editar</a><form method="post" action="/productos/{{ p['id_producto'] }}/estado"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link-button">{{ 'Desactivar' if p['activo'] else 'Activar' }}</button></form></div></td>{% endif %}</tr>
+{% else %}<tr><td colspan="8" class="empty">Todavía no hay productos registrados. Agregá categorías y marcas antes de crear productos.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

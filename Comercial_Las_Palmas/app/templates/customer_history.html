@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Historial del cliente{% endblock %}
+{% block content %}
+<div class="section-head"><div><p class="eyebrow">CLIENTES</p><h1>{{ cliente['nombre'] }}</h1><p class="muted">Historial de ventas registradas.</p></div><a class="secondary" href="/clientes">Volver</a></div>
+<div class="panel"><div class="table-scroll"><table><thead><tr><th>Venta</th><th>Fecha</th><th>Vendedor</th><th>Total</th><th>Detalle</th></tr></thead><tbody>
+{% for v in ventas %}<tr><td>#{{ v['id_venta'] }}</td><td>{{ v['fecha'] }}</td><td>{{ v['vendedor'] }}</td><td>${{ '%.2f'|format(v['total']) }}</td><td><a href="/ventas/{{ v['id_venta'] }}">Ver venta</a></td></tr>
+{% else %}<tr><td colspan="5" class="empty">Este cliente todavía no registra compras.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

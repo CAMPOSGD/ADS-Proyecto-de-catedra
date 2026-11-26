@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if producto else 'Nuevo' }} producto{% endblock %}
+{% block content %}
+<div class="section-head"><div><p class="eyebrow">CATÁLOGOS / PRODUCTOS</p><h1>{{ 'Editar producto' if producto else 'Nuevo producto' }}</h1><p class="muted">Completá los datos obligatorios. El inventario se modifica únicamente mediante operaciones confirmadas.</p></div><a href="/productos" class="btn secondary">Volver</a></div>
+{% if error %}<p class="notice error" role="alert">No se pudo guardar: {{ error }}</p>{% endif %}
+{% if not categorias or not marcas %}<p class="notice warn">Primero debés registrar al menos una categoría y una marca. <a href="/catalogos">Ir a catálogos</a></p>{% endif %}
+<form method="post" class="panel form-panel">
+ <input type="hidden" name="csrf" value="{{ csrf }}">
+ <div class="form-grid">
+ <div><label>Código *</label><input name="codigo" value="{{ values.get('codigo','') }}" required maxlength="40"></div>
+ <div><label>Nombre del electrodoméstico *</label><input name="nombre" value="{{ values.get('nombre','') }}" required maxlength="120"></div>
+ <div><label>Modelo</label><input name="modelo" value="{{ values.get('modelo','') }}"></div>
+ <div><label>Precio de venta (USD) *</label><input name="precio_venta" type="number" min="0" step="0.01" value="{{ values.get('precio_venta','') }}" required></div>
+ <div><label>Categoría *</label><select name="id_categoria" required><option value="">Seleccione</option>{% for c in categorias %}<option value="{{ c['id_categoria'] }}" {% if values.get('id_categoria')|string == c['id_categoria']|string %}selected{% endif %}>{{ c['nombre'] }}</option>{% endfor %}</select></div>
+ <div><label>Marca *</label><select name="id_marca" required><option value="">Seleccione</option>{% for m in marcas %}<option value="{{ m['id_marca'] }}" {% if values.get('id_marca')|string == m['id_marca']|string %}selected{% endif %}>{{ m['nombre'] }}</option>{% endfor %}</select></div>
+ <div><label>Existencia mínima *</label><input name="existencia_minima" type="number" min="0" value="{{ values.get('existencia_minima',0) }}" required></div>
+ </div><div class="form-buttons"><button class="primary">Guardar producto</button></div>
+</form>
+{% endblock %}

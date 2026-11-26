@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Clientes{% endblock %}
+{% block content %}
+<div class="section-head"><div><p class="eyebrow">VENTAS</p><h1>Clientes</h1><p class="muted">Datos de clientes y consulta de sus compras.</p></div></div>
+{% if request.query_params.get('error') %}<p class="notice error" role="alert">{{ request.query_params.get('error') }}</p>{% endif %}
+{% if request.query_params.get('aviso') %}<p class="notice success">{{ request.query_params.get('aviso') }}</p>{% endif %}
+<div class="panel form-panel" style="margin-bottom:22px"><h2>Nuevo cliente</h2>
+<form method="post" action="/clientes"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="form-grid"><div><label>Nombre *</label><input name="nombre" maxlength="120" required></div>
+<div><label>Teléfono</label><input name="telefono" maxlength="40"></div>
+<div><label>Correo electrónico</label><input name="correo" type="email" maxlength="160"></div></div>
+<div class="form-buttons"><button class="primary">Guardar cliente</button></div></form></div>
+<div class="panel"><h2>Clientes registrados</h2><div class="table-scroll"><table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Compras</th><th>Historial</th></tr></thead><tbody>
+{% for c in clientes %}<tr><td>{{ c['nombre'] }}</td><td>{{ c['telefono'] or '—' }}</td><td>{{ c['correo'] or '—' }}</td><td>{{ c['ventas'] }}</td><td><a href="/clientes/{{ c['id_cliente'] }}/historial">Ver historial</a></td></tr>
+{% else %}<tr><td colspan="5" class="empty">Todavía no hay clientes registrados.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

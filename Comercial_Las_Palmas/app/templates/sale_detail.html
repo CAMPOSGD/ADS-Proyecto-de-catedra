@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Venta #{{ venta['id_venta'] }}{% endblock %}
+{% block content %}
+<style>@media print{.header,.sidebar,.section-head>a,.no-print{display:none!important}.layout{display:block}.content{padding:0}.panel{box-shadow:none;border:0}.print-header{display:block!important}}.print-header{display:none}</style>
+<div class="print-header"><h2>COMERCIAL LAS PALMAS</h2><p>Resumen de venta</p></div>
+<div class="section-head"><div><p class="eyebrow">VENTAS</p><h1>Venta #{{ venta['id_venta'] }}</h1><p class="muted">{{ venta['fecha'] }} · {{ venta['cliente'] or 'Consumidor final' }}</p></div><a class="secondary" href="/ventas">Volver a ventas</a></div>
+{% if request.query_params.get('aviso') %}<p class="notice success no-print">{{ request.query_params.get('aviso') }}</p>{% endif %}
+<div class="panel"><div class="section-head"><div><h2>Resumen de la venta</h2><p class="muted">Vendedor: {{ venta['vendedor'] }}</p></div><span class="tag good">Confirmada</span></div>
+<div class="table-scroll"><table><thead><tr><th>Código</th><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Importe</th></tr></thead><tbody>
+{% for line in lineas %}<tr><td>{{ line['codigo'] }}</td><td>{{ line['nombre'] }}</td><td>{{ line['cantidad'] }}</td><td>${{ '%.2f'|format(line['precio_unitario']) }}</td><td>${{ '%.2f'|format(line['precio_unitario'] * line['cantidad']) }}</td></tr>{% endfor %}
+</tbody></table></div><p style="text-align:right;font-size:20px;font-weight:700">Total: ${{ '%.2f'|format(venta['total']) }}</p>
+<div class="actions no-print"><button class="primary" onclick="window.print()">Imprimir resumen</button></div></div>
+<p class="muted" style="font-size:12px">Documento de control interno. No sustituye un comprobante fiscal autorizado.</p>
+{% endblock %}
