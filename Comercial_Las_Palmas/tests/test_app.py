@@ -60,7 +60,8 @@ def test_schema_and_product_workflow(monkeypatch, tmp_path):
         except sqlite3.IntegrityError:
             pass
     duplicate = client.post("/productos/nuevo", data=product)
-    assert "UNIQUE constraint failed" in duplicate.text
+    assert "Ya existe un producto con ese código" in duplicate.text
+    assert "UNIQUE constraint failed" not in duplicate.text
     bad = dict(product, codigo="REF-002", precio_venta="-1")
     assert "no negativo" in client.post("/productos/nuevo", data=bad).text
     assert client.post("/productos/nuevo", data=dict(product,csrf="falso")).status_code == 403

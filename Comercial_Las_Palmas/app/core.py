@@ -15,10 +15,20 @@ def db_path() -> Path:
     return Path(os.getenv("LASPALMAS_DB", str(PACKAGE.parent / "datos" / "comercial_las_palmas.sqlite3")))
 
 
+class DatabaseConnection(sqlite3.Connection):
+    """Confirmar o revertir la transacción y liberar el archivo en Windows."""
+
+    def __exit__(self, *args):
+        try:
+            return super().__exit__(*args)
+        finally:
+            self.close()
+
+
 def connect() -> sqlite3.Connection:
     path = db_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(path, timeout=10)
+    db = sqlite3.connect(path, timeout=10, factory=DatabaseConnection)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys = ON")
     return db
@@ -54,14 +64,46 @@ def bootstrap_admin() -> None:
         admin = conn.execute(
             "SELECT id_usuario FROM usuario WHERE id_rol=1 ORDER BY id_usuario LIMIT 1"
         ).fetchone()
-        if admin:
-            conn.execute(
-                "UPDATE usuario SET nombre=?, usuario=?, clave=?, activo=1 WHERE id_usuario=?",
-                ("Administrador", "admin", "admin", admin["id_usuario"])
-            )
-        else:
+        if not admin:
             conn.execute(
                 "INSERT INTO usuario (id_rol,nombre,usuario,clave) VALUES (?,?,?,?)",
-                (1, "Administrador", "admin", "admin")
+                (1, "Administrador", "admin", hash_password("admin"))
             )
+
+
+def authenticate(username: str, password: str):
+    """Aceptar cuentas heredadas y migrar su clave al iniciar sesión correctamente."""
+    with connect() as conn:
+        user = conn.execute(
+            "SELECT id_usuario, clave FROM usuario WHERE usuario=? AND activo=1",
+            (username.strip(),),
+        ).fetchone()
+        if user is None:
+            return None
+        encoded = user["clave"]
+        if encoded.startswith("pbkdf2_sha256$"):
+            valid = verify_password(password, encoded)
+        else:
+            valid = hmac.compare_digest(password.encode(), encoded.encode())
+            if valid:
+                conn.execute("UPDATE usuario SET clave=? WHERE id_usuario=?",
+                             (hash_password(password), user["id_usuario"]))
+        return user["id_usuario"] if valid else None
+
+
+def session_secret() -> str:
+    configured = os.getenv("LASPALMAS_SESSION_SECRET")
+    if configured:
+        return configured
+    path = db_path().parent / ".session_secret"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with path.open("x", encoding="utf-8") as stream:
+            stream.write(secrets.token_hex(32))
+    except FileExistsError:
+        pass
+    secret = path.read_text(encoding="utf-8").strip()
+    if not secret:
+        raise ValueError("El archivo de sesión está vacío")
+    return secret
 

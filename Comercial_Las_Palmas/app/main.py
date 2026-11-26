@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import secrets
 import sqlite3
+from contextlib import asynccontextmanager
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from urllib.parse import urlencode
@@ -14,11 +15,17 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
-from .core import connect, verify_password
+from .core import authenticate, bootstrap_admin, connect, session_secret
 
 DIR = Path(__file__).resolve().parent
-app = FastAPI(title="Comercial Las Palmas – Primer incremento", docs_url=None, redoc_url=None)
-secret = os.getenv("LASPALMAS_SESSION_SECRET") or secrets.token_hex(32)
+@asynccontextmanager
+async def lifespan(app):
+    bootstrap_admin()
+    yield
+
+
+app = FastAPI(title="Comercial Las Palmas", docs_url=None, redoc_url=None, lifespan=lifespan)
+secret = session_secret()
 app.add_middleware(SessionMiddleware, secret_key=secret, same_site="lax", https_only=False)
 app.mount("/static", StaticFiles(directory=DIR / "static"), name="static")
 templates = Jinja2Templates(directory=DIR / "templates")
@@ -88,17 +95,12 @@ def login_get(request: Request):
 def login_post(request: Request, usuario: str = Form(...), clave: str = Form(...), csrf: str = Form(...)):
     check_csrf(request, csrf)
 
-    with connect() as conn:
-        user = conn.execute(
-            "SELECT id_usuario FROM usuario WHERE usuario=? AND clave=? AND activo=1",
-            (usuario.strip(), clave)
-        ).fetchone()
-
-    if not user:
+    user_id = authenticate(usuario, clave)
+    if user_id is None:
         return render(request, "login.html", error="Credenciales incorrectas")
 
     request.session.clear()
-    request.session["usuario_id"] = user["id_usuario"]
+    request.session["usuario_id"] = user_id
 
     return redirect("/panel")
 
@@ -179,7 +181,11 @@ def new_product(request: Request, csrf: str = Form(...), codigo: str = Form(...)
             cursor = conn.execute("INSERT INTO producto (codigo,nombre,modelo,precio_venta,id_categoria,id_marca,existencia_minima) "
                                   "VALUES (?,?,?,?,?,?,?)", params)
             conn.execute("INSERT INTO existencia(id_producto,cantidad) VALUES (?,0)", (cursor.lastrowid,))
-    except (ValueError, sqlite3.IntegrityError) as exc:
+    except sqlite3.IntegrityError as exc:
+        message = ("Ya existe un producto con ese código." if "producto.codigo" in str(exc)
+                   else "Seleccioná una categoría y una marca válidas.")
+        return product_form(request, error=message, values=values)
+    except ValueError as exc:
         return product_form(request, error=str(exc), values=values)
     return redirect("/productos?" + urlencode({"aviso": "Producto guardado"}))
 
@@ -203,6 +209,10 @@ def edit_product(request: Request, pid: int, csrf: str = Form(...), codigo: str 
         return redirect("/ingresar")
     check_csrf(request, csrf)
     values = locals().copy()
+    with connect() as conn:
+        producto = conn.execute("SELECT * FROM producto WHERE id_producto=?", (pid,)).fetchone()
+    if producto is None:
+        raise HTTPException(404, "Producto no encontrado")
     try:
         params = validate_product(codigo, nombre, modelo, precio_venta, id_categoria, id_marca, existencia_minima)
         with connect() as conn:
@@ -215,9 +225,9 @@ def edit_product(request: Request, pid: int, csrf: str = Form(...), codigo: str 
             mensaje = f"Ya existe un producto registrado con el código {codigo}."
         else:
             mensaje = "No se pudo guardar el producto. Revisá la información ingresada."
-        return product_form(request, error=mensaje, values=values)
+        return product_form(request, error=mensaje, values=values, producto=producto)
     except ValueError as exc:
-            return product_form(request, error=str(exc), values=values)
+        return product_form(request, error=str(exc), values=values, producto=producto)
     return redirect("/productos?" + urlencode({"aviso": "Producto actualizado"}))
 
 
