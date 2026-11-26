@@ -7,18 +7,9 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
 from .core import connect
-from .main import check_csrf, current_user, redirect, render
+from .main import check_csrf, current_user, redirect, render, require_role
 
 router = APIRouter()
-
-
-def require_role(request: Request, *role_ids: int):
-    user = current_user(request)
-    if user is None:
-        return None
-    if user["id_rol"] not in role_ids:
-        raise HTTPException(403, "No tenés permiso para realizar esta operación")
-    return user
 
 
 def validate_money(value: str):
@@ -58,7 +49,7 @@ def add_supplier(request: Request, csrf: str = Form(...), nombre: str = Form(...
 
 @router.get("/compras", response_class=HTMLResponse)
 def purchases(request: Request):
-    if not require_role(request, 1, 2, 3):
+    if not require_role(request, 1, 2, 3, 5):
         return redirect("/ingresar")
     with connect() as conn:
         rows = conn.execute(
@@ -132,7 +123,7 @@ def register_purchase(request: Request, csrf: str = Form(...), id_proveedor: int
 
 @router.get("/compras/{purchase_id}", response_class=HTMLResponse)
 def purchase_details(request: Request, purchase_id: int):
-    if not require_role(request, 1, 2, 3):
+    if not require_role(request, 1, 2, 3, 5):
         return redirect("/ingresar")
     with connect() as conn:
         item = conn.execute(

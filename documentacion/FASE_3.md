@@ -40,7 +40,7 @@ Las estimaciones son propuestas iniciales en puntos, no horas ni evidencia hist�
 | HU-03 | Como administrador, quiero corregir productos con mensajes claros y sin perder la edición. | 2 | Duplicados e importes inválidos rechazados; reintento actualiza el mismo producto. | Pruebas aprobadas |
 | HU-04 | Como usuario, quiero formularios que expliquen datos inválidos. | 5 | Revisar campos vacíos, tipos, longitudes, correos y referencias en cada módulo; sin errores técnicos visibles. | Pendiente |
 | HU-05 | Como usuario, quiero operar desde móvil y escritorio. | 5 | Navegación, formularios y tablas utilizables a 390 y 1366 píxeles; evidencias por pantalla. | Pendiente |
-| HU-06 | Como responsable, quiero permisos coherentes con cada rol. | 3 | Menú y acciones concordantes para administrador, compras, bodega, vendedor y gerencia. | Pendiente |
+| HU-06 | Como responsable, quiero permisos coherentes con cada rol. | 3 | Menú y acciones concordantes para administrador, compras, bodega, vendedor y gerencia. | Pruebas de permisos aprobadas; revisión manual pendiente |
 | HU-07 | Como equipo, queremos explicar la arquitectura y los diagramas de la solución. | 5 | Revisar UML previo y documentar componentes, clases/objetos y responsabilidades reales; completar separación si corresponde. | Pendiente; falta documento anterior |
 | HU-08 | Como equipo, queremos gestionar avances en Trello. | 3 | Tablero con backlog, historias, estimaciones, responsables y sprints reales. | Pendiente de crear/conectar Trello |
 | HU-09 | Como equipo, queremos mostrar el progreso con un burndown verificable. | 2 | Registrar puntos restantes en cada corte real; no inventar fechas ni cierres pasados. | Pendiente de seguimiento |
@@ -67,3 +67,32 @@ Para el burndown, fijar el alcance al iniciar el sprint y anotar fecha, puntos t
 - Recuperar/revisar UML y documentación anteriores.
 - Comprobar instalación en un segundo equipo y preparar el paquete final.
 - Practicar la defensa individual de decisiones, validaciones, transacciones y control de versiones.
+
+## Incremento 2: permisos por rol
+
+Panel, productos y existencias son consultas compartidas de apoyo para los cinco roles. Solo Administrador modifica productos y administra categorías/marcas.
+
+| Rol | Consultas específicas | Operaciones autorizadas |
+| --- | --- | --- |
+| Administrador | Todas | Todas |
+| Compras | Proveedores y compras | Crear proveedor y registrar compra |
+| Bodega | Compras y recepciones | Recibir una compra pendiente |
+| Vendedor | Clientes, historial y ventas | Crear cliente y registrar venta |
+| Gerencia | Compras y ventas | Solo consulta |
+
+El menú oculta secciones no autorizadas. Las rutas GET y POST también comprueban el rol; escribir una URL o enviar un formulario directamente no permite saltar las restricciones. Las solicitudes rechazadas devuelven HTTP 403 con una página de acceso restringido. Las cuentas anónimas o desactivadas se redirigen al acceso.
+
+### Revisión manual
+
+1. Crear cuentas locales con `crear_usuario.py` según las instrucciones del README.
+2. Iniciar sesión con cada cuenta y comprobar el menú contra la tabla.
+3. Con Compras, abrir `/compras/nueva`; debe permitir registrar. No debe mostrar el botón para recibir.
+4. Con Bodega, abrir una compra pendiente: debe mostrar recepción. `/compras/nueva` debe denegarse.
+5. Con Vendedor, comprobar clientes y ventas. `/proveedores` y `/compras` deben denegarse.
+6. Con Gerencia, abrir compras y ventas y sus detalles. No deben aparecer botones para registrar o recibir. `/ventas/nueva` debe denegarse.
+7. Con cualquier rol distinto a Administrador, `/productos/nuevo`, `/productos/1/editar` y `/catalogos` deben denegarse.
+8. Cerrar sesión entre usuarios. Las operaciones de registro y recepción afectan datos reales; utilizar datos de demostración si se prueban manualmente.
+
+Las cuentas creadas y sus claves permanecen en la base local excluida de Git. No se publican credenciales de usuarios.
+
+Validación automatizada del incremento: 61 pruebas de aplicación y permisos aprobadas, más una prueba adicional aprobada de creación de cuentas y rechazo de duplicados (62 en total). La revisión manual con el equipo sigue pendiente.

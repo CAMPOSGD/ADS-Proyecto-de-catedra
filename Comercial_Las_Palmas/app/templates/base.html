@@ -18,11 +18,11 @@
   <a class="{% if request.url.path == '/panel' %}active{% endif %}" href="/panel">Panel principal</a>
   <a class="{% if request.url.path.startswith('/productos') %}active{% endif %}" href="/productos">Productos</a>
   <a class="{% if request.url.path.startswith('/inventario') %}active{% endif %}" href="/inventario">Existencias</a>
-  <a class="{% if request.url.path.startswith('/catalogos') %}active{% endif %}" href="/catalogos">Categorías y marcas</a>
-  <a class="{% if request.url.path.startswith('/proveedores') %}active{% endif %}" href="/proveedores">Proveedores</a>
-  <a class="{% if request.url.path.startswith('/compras') %}active{% endif %}" href="/compras">Compras y recepciones</a>
-  <a class="{% if request.url.path.startswith('/clientes') %}active{% endif %}" href="/clientes">Clientes</a>
-  <a class="{% if request.url.path.startswith('/ventas') %}active{% endif %}" href="/ventas">Ventas y comprobantes</a>
+{% if usuario['id_rol'] in [1] %}  <a class="{% if request.url.path.startswith('/catalogos') %}active{% endif %}" href="/catalogos">Categorías y marcas</a>{% endif %}
+{% if usuario['id_rol'] in [1,2] %}  <a class="{% if request.url.path.startswith('/proveedores') %}active{% endif %}" href="/proveedores">Proveedores</a>{% endif %}
+{% if usuario['id_rol'] in [1,2,3,5] %}  <a class="{% if request.url.path.startswith('/compras') %}active{% endif %}" href="/compras">Compras y recepciones</a>{% endif %}
+{% if usuario['id_rol'] in [1,4] %}  <a class="{% if request.url.path.startswith('/clientes') %}active{% endif %}" href="/clientes">Clientes</a>{% endif %}
+{% if usuario['id_rol'] in [1,4,5] %}  <a class="{% if request.url.path.startswith('/ventas') %}active{% endif %}" href="/ventas">Ventas y comprobantes</a>{% endif %}
 </aside><main class="content">
 {% else %}
 <main class="login-wrap">

@@ -65,17 +65,31 @@ def render(request: Request, name: str, **data):
                                       context={"usuario": current_user(request), "csrf": csrf_token(request), **data})
 
 
+@app.exception_handler(HTTPException)
+async def http_error(request: Request, exc: HTTPException):
+    if exc.status_code == 403:
+        response = render(request, "forbidden.html")
+        response.status_code = 403
+        return response
+    from fastapi.exception_handlers import http_exception_handler
+    return await http_exception_handler(request, exc)
+
+
 def require_auth(request: Request):
     return current_user(request)
 
 
-def require_admin(request: Request):
+def require_role(request: Request, *role_ids: int):
     user = current_user(request)
     if not user:
         return None
-    if user["id_rol"] != 1:
+    if user["id_rol"] not in role_ids:
         raise HTTPException(403, "Sin permisos")
     return user
+
+
+def require_admin(request: Request):
+    return require_role(request, 1)
 
 
 @app.get("/")
@@ -254,7 +268,7 @@ def stock(request: Request):
 
 @app.get("/catalogos", response_class=HTMLResponse)
 def catalogs(request: Request):
-    if not require_auth(request):
+    if not require_admin(request):
         return redirect("/ingresar")
     with connect() as conn:
         cats = conn.execute("SELECT * FROM categoria ORDER BY nombre").fetchall()

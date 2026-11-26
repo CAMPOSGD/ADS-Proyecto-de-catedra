@@ -8,19 +8,14 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
 from .core import connect
-from .main import check_csrf, current_user, redirect, render
+from .main import check_csrf, current_user, redirect, render, require_role
 
 router = APIRouter()
 CENT = Decimal("0.01")
 
 
 def require_sales_role(request: Request):
-    user = current_user(request)
-    if user is None:
-        return None
-    if user["id_rol"] not in (1, 4):
-        raise HTTPException(403, "No tenés permiso para registrar ventas")
-    return user
+    return require_role(request, 1, 4)
 
 
 def money(value: object) -> Decimal:
@@ -80,7 +75,7 @@ def customer_history(request: Request, customer_id: int):
 
 @router.get("/ventas", response_class=HTMLResponse)
 def sales(request: Request):
-    if current_user(request) is None:
+    if require_role(request, 1, 4, 5) is None:
         return redirect("/ingresar")
     with connect() as conn:
         rows = conn.execute(
@@ -193,7 +188,7 @@ def register_sale(request: Request, csrf: str = Form(...), cliente_id: str = For
 
 @router.get("/ventas/{sale_id}", response_class=HTMLResponse)
 def sale_detail(request: Request, sale_id: int):
-    if current_user(request) is None:
+    if require_role(request, 1, 4, 5) is None:
         return redirect("/ingresar")
     with connect() as conn:
         sale = conn.execute(

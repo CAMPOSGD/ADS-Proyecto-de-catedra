@@ -44,3 +44,18 @@ Las pruebas trabajan con bases temporales. No utilizan la base de la demostraci�
 ## Continuidad de la Fase 3
 
 Ver [plan, criterios y evidencias](documentacion/FASE_3.md). La revisión visual de interfaces, Trello y la defensa siguen pendientes.
+
+## Crear cuentas para revisar los roles
+
+Desde la raíz del repositorio, ejecutar un comando por cuenta. Cada comando solicita una contraseña propia de al menos ocho caracteres y su confirmación; no se muestra al escribirla.
+
+```powershell
+.\.venv\Scripts\python.exe .\Comercial_Las_Palmas\crear_usuario.py --usuario compras --nombre "Encargado de compras" --rol 2
+.\.venv\Scripts\python.exe .\Comercial_Las_Palmas\crear_usuario.py --usuario bodega --nombre "Encargado de bodega" --rol 3
+.\.venv\Scripts\python.exe .\Comercial_Las_Palmas\crear_usuario.py --usuario vendedor --nombre "Vendedor" --rol 4
+.\.venv\Scripts\python.exe .\Comercial_Las_Palmas\crear_usuario.py --usuario gerencia --nombre "Gerencia" --rol 5
+```
+
+Si una cuenta ya existe, el comando lo informa y conserva sus datos. No es necesario crearla nuevamente. El script es una herramienta local para quien administra la instalación, no una función disponible a los usuarios del sitio.
+
+Consultar la matriz de permisos y el recorrido de revisión en [Fase 3](documentacion/FASE_3.md#incremento-2-permisos-por-rol).
